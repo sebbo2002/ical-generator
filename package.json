@@ -9,7 +9,7 @@
         "@eslint/js": "^10.0.1",
         "@istanbuljs/nyc-config-typescript": "^1.0.2",
         "@qiwi/semantic-release-gh-pages-plugin": "^5.4.3",
-        "@sebbo2002/semantic-release-jsr": "^4.0.2",
+        "@sebbo2002/semantic-release-jsr": "^4.0.3",
         "@semantic-release/changelog": "^7.0.0",
         "@semantic-release/exec": "^7.1.0",
         "@semantic-release/git": "^11.0.1",
@@ -21,7 +21,7 @@
         "@types/node": "^26.6.6",
         "c8": "^12.0.0",
         "dayjs": "^1.11.23",
-        "eslint": "^10.14.0",
+        "eslint": "^10.15.0",
         "eslint-config-prettier": "^10.1.8",
         "eslint-plugin-jsonc": "^3.3.0",
         "eslint-plugin-perfectionist": "^5.14.0",
@@ -45,7 +45,7 @@
         "tsx": "^4.23.13",
         "typedoc": "^0.28.20",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.72.1"
+        "typescript-eslint": "^8.74.0"
     },
     "engines": {
         "node": "22 || >=24.0.0"
