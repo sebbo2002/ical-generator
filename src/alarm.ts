@@ -485,9 +485,10 @@ export default class ICalAlarm {
                 toDurationString(this.data.trigger) +
                 '\r\n';
         } else {
+            // RFC 5545 requires UTC for an absolute trigger
             g +=
                 'TRIGGER;VALUE=DATE-TIME:' +
-                formatDate(this.event.timezone(), this.data.trigger) +
+                formatDate(null, this.data.trigger) +
                 '\r\n';
         }
 
