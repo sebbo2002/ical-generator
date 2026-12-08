@@ -551,19 +551,25 @@ export default class ICalAttendee {
                 '"';
         }
 
-        // DELEGATED-TO
+        // DELEGATED-TO, as the cal-address the delegate is written with (RFC 5545 3.2.4)
         if (this.data.delegatedTo) {
             g +=
-                ';DELEGATED-TO="' +
-                escapeParameterValue(this.data.delegatedTo.email()) +
+                ';DELEGATED-TO="mailto:' +
+                escapeParameterValue(
+                    this.data.delegatedTo.mailto() ||
+                        this.data.delegatedTo.email(),
+                ) +
                 '"';
         }
 
-        // DELEGATED-FROM
+        // DELEGATED-FROM, as the cal-address the delegator is written with (RFC 5545 3.2.5)
         if (this.data.delegatedFrom) {
             g +=
-                ';DELEGATED-FROM="' +
-                escapeParameterValue(this.data.delegatedFrom.email()) +
+                ';DELEGATED-FROM="mailto:' +
+                escapeParameterValue(
+                    this.data.delegatedFrom.mailto() ||
+                        this.data.delegatedFrom.email(),
+                ) +
                 '"';
         }
 
