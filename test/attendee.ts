@@ -685,7 +685,7 @@ describe('ical-generator Attendee', function () {
                     event,
                 )
                     .toString()
-                    .includes(';DELEGATED-TO="to^\'@example.com"'),
+                    .includes(';DELEGATED-TO="mailto:to^\'@example.com"'),
             );
             assert.ok(
                 new ICalAttendee(
@@ -696,7 +696,38 @@ describe('ical-generator Attendee', function () {
                     event,
                 )
                     .toString()
-                    .includes(';DELEGATED-FROM="from^\'@example.com"'),
+                    .includes(';DELEGATED-FROM="mailto:from^\'@example.com"'),
+            );
+        });
+        it('should write the delegation parameters as cal-addresses', function () {
+            const event = new ICalEvent(
+                { start: new Date() },
+                new ICalCalendar(),
+            );
+            const a = new ICalAttendee({ email: 'john@example.com' }, event);
+            a.delegatesTo({
+                email: 'jane@example.com',
+                mailto: 'jane.doe@example.com',
+            });
+            const b = new ICalAttendee(
+                {
+                    delegatedFrom: 'john@example.com',
+                    email: 'jane@example.com',
+                },
+                event,
+            );
+
+            assert.ok(
+                a
+                    .toString()
+                    .includes(';DELEGATED-TO="mailto:jane.doe@example.com"'),
+                a.toString(),
+            );
+            assert.ok(
+                b
+                    .toString()
+                    .includes(';DELEGATED-FROM="mailto:john@example.com"'),
+                b.toString(),
             );
         });
         it('should quote parameter values containing ; : or ,', function () {
