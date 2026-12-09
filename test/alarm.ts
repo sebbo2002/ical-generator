@@ -200,6 +200,23 @@ describe('ical-generator Alarm', function () {
                     .includes('TRIGGER;VALUE=DATE-TIME:20150201T133845Z'),
             );
         });
+
+        it('should write an absolute trigger in UTC when a timezone is set', function () {
+            const a = new ICalAlarm(
+                { trigger: new Date('2015-02-01T13:38:45Z') },
+                new ICalEvent(
+                    { start: new Date(), timezone: 'America/New_York' },
+                    new ICalCalendar({ timezone: 'Europe/Berlin' }),
+                ),
+            );
+
+            assert.ok(
+                a
+                    .toString()
+                    .includes('TRIGGER;VALUE=DATE-TIME:20150201T133845Z\r\n'),
+                a.toString(),
+            );
+        });
     });
 
     describe('triggerAfter()', function () {

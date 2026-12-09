@@ -1707,6 +1707,31 @@ describe('ical-generator Event', function () {
             assert.ok(until, 'UNTIL is rendered');
             assert.strictEqual(until[1], '20250324T000000Z');
         });
+
+        it('should render EXDATE in the same DATE frame as DTSTART for all-day events with event timezone', function () {
+            // 2026-12-01 00:00 in Tokyo
+            const date = moment.utc('2026-11-30T15:00:00Z');
+            const e = new ICalEvent(
+                {
+                    allDay: true,
+                    repeating: {
+                        count: 3,
+                        exclude: [date],
+                        freq: ICalEventRepeatingFreq.DAILY,
+                    },
+                    start: date,
+                    timezone: 'Asia/Tokyo',
+                },
+                new ICalCalendar(),
+            );
+
+            const lines = e.toString().split('\r\n');
+            assert.ok(lines.includes('DTSTART;VALUE=DATE:20261201'));
+            assert.ok(
+                lines.includes('EXDATE;VALUE=DATE:20261201'),
+                lines.join('\n'),
+            );
+        });
     });
 
     describe('summary()', function () {
@@ -3100,6 +3125,31 @@ describe('ical-generator Event', function () {
                 },
             );
         }
+
+        it('should write DTSTAMP, CREATED and LAST-MODIFIED in UTC when a timezone is set', function () {
+            const start = moment.tz('2026-01-15T10:00:00', 'America/New_York');
+            const calendar = new ICalCalendar({ timezone: 'Europe/Berlin' });
+            calendar.createEvent({
+                created: new Date('2026-01-14T08:30:00Z'),
+                lastModified: DateTime.fromISO('2026-01-14T09:30:00Z'),
+                stamp: start,
+                start,
+                timezone: 'America/New_York',
+            });
+
+            const lines = calendar.toString().split('\r\n');
+            assert.ok(lines.includes('DTSTAMP:20260115T150000Z'), 'DTSTAMP');
+            assert.ok(lines.includes('CREATED:20260114T083000Z'), 'CREATED');
+            assert.ok(
+                lines.includes('LAST-MODIFIED:20260114T093000Z'),
+                'LAST-MODIFIED',
+            );
+            assert.ok(
+                lines.includes('DTSTART;TZID=America/New_York:20260115T100000'),
+                'DTSTART',
+            );
+            assert.strictEqual(start.format(), '2026-01-15T10:00:00-05:00');
+        });
 
         it('should render RECURRENCE-ID as DATE for all-day events', function () {
             const e = new ICalEvent(

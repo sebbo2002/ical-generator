@@ -9,7 +9,7 @@
         "@eslint/js": "^10.0.1",
         "@istanbuljs/nyc-config-typescript": "^1.0.2",
         "@qiwi/semantic-release-gh-pages-plugin": "^5.4.3",
-        "@sebbo2002/semantic-release-jsr": "^4.0.2",
+        "@sebbo2002/semantic-release-jsr": "^4.0.3",
         "@semantic-release/changelog": "^7.0.0",
         "@semantic-release/exec": "^7.1.0",
         "@semantic-release/git": "^11.0.1",
@@ -18,13 +18,13 @@
         "@types/express": "^5.0.6",
         "@types/luxon": "^3.7.5",
         "@types/mocha": "^10.0.10",
-        "@types/node": "^26.6.6",
+        "@types/node": "^26.6.11",
         "c8": "^12.0.0",
         "dayjs": "^1.11.23",
-        "eslint": "^10.14.0",
-        "eslint-config-prettier": "^10.1.8",
+        "eslint": "^10.15.0",
+        "eslint-config-prettier": "^10.1.9",
         "eslint-plugin-jsonc": "^3.3.0",
-        "eslint-plugin-perfectionist": "^5.13.0",
+        "eslint-plugin-perfectionist": "^5.14.0",
         "esm": "^3.2.25",
         "globals": "^17.14.0",
         "husky": "^9.1.7",
@@ -35,17 +35,17 @@
         "moment": "^2.31.0",
         "moment-timezone": "^0.6.6",
         "nyc": "^18.0.0",
-        "prettier": "^3.9.10",
+        "prettier": "^3.10.1",
         "rrule": "^2.8.1",
-        "semantic-release": "^25.0.7",
+        "semantic-release": "^26.0.1",
         "semantic-release-license": "^1.0.2",
         "source-map-support": "^0.5.21",
-        "temporal-polyfill": "^1.0.8",
+        "temporal-polyfill": "^1.0.9",
         "tsdown": "^0.23.7",
         "tsx": "^4.23.13",
         "typedoc": "^0.28.20",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.72.1"
+        "typescript-eslint": "^8.74.0"
     },
     "engines": {
         "node": "22 || >=24.0.0"
@@ -141,5 +141,5 @@
         "test": "mocha"
     },
     "type": "module",
-    "version": "11.1.4"
+    "version": "11.1.5-develop.3"
 }

@@ -1614,10 +1614,8 @@ export default class ICalEvent {
         g += 'SEQUENCE:' + this.data.sequence + '\r\n';
 
         this.swapStartAndEndIfRequired();
-        g +=
-            'DTSTAMP:' +
-            formatDate(this.calendar.timezone(), this.data.stamp) +
-            '\r\n';
+        // RFC 5545 requires UTC for DTSTAMP, CREATED and LAST-MODIFIED
+        g += 'DTSTAMP:' + formatDate(null, this.data.stamp) + '\r\n';
         if (this.data.allDay) {
             g +=
                 'DTSTART;VALUE=DATE:' +
@@ -1735,7 +1733,7 @@ export default class ICalEvent {
                         this.data.repeating.exclude
                             .map((excludedDate) => {
                                 return formatDate(
-                                    this.calendar.timezone(),
+                                    this.timezone(),
                                     excludedDate,
                                     true,
                                 );
@@ -2046,17 +2044,14 @@ export default class ICalEvent {
 
         // CREATED
         if (this.data.created) {
-            g +=
-                'CREATED:' +
-                formatDate(this.calendar.timezone(), this.data.created) +
-                '\r\n';
+            g += 'CREATED:' + formatDate(null, this.data.created) + '\r\n';
         }
 
         // LAST-MODIFIED
         if (this.data.lastModified) {
             g +=
                 'LAST-MODIFIED:' +
-                formatDate(this.calendar.timezone(), this.data.lastModified) +
+                formatDate(null, this.data.lastModified) +
                 '\r\n';
         }
 

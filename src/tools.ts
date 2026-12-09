@@ -349,7 +349,7 @@ export function formatDate(
                 : d
             : floating || (dateonly && isMomentTZ(d) && d.tz())
               ? d
-              : d.utc();
+              : d.clone().utc();
 
         return (
             m.format('YYYYMMDD') +
