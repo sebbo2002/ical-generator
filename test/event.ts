@@ -3126,6 +3126,31 @@ describe('ical-generator Event', function () {
             );
         }
 
+        it('should write DTSTAMP, CREATED and LAST-MODIFIED in UTC when a timezone is set', function () {
+            const start = moment.tz('2026-01-15T10:00:00', 'America/New_York');
+            const calendar = new ICalCalendar({ timezone: 'Europe/Berlin' });
+            calendar.createEvent({
+                created: new Date('2026-01-14T08:30:00Z'),
+                lastModified: DateTime.fromISO('2026-01-14T09:30:00Z'),
+                stamp: start,
+                start,
+                timezone: 'America/New_York',
+            });
+
+            const lines = calendar.toString().split('\r\n');
+            assert.ok(lines.includes('DTSTAMP:20260115T150000Z'), 'DTSTAMP');
+            assert.ok(lines.includes('CREATED:20260114T083000Z'), 'CREATED');
+            assert.ok(
+                lines.includes('LAST-MODIFIED:20260114T093000Z'),
+                'LAST-MODIFIED',
+            );
+            assert.ok(
+                lines.includes('DTSTART;TZID=America/New_York:20260115T100000'),
+                'DTSTART',
+            );
+            assert.strictEqual(start.format(), '2026-01-15T10:00:00-05:00');
+        });
+
         it('should render RECURRENCE-ID as DATE for all-day events', function () {
             const e = new ICalEvent(
                 {
