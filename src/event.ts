@@ -1843,8 +1843,13 @@ export default class ICalEvent {
             }
         }
 
-        // GEO
-        if (this.data.location?.geo?.lat && this.data.location.geo.lon) {
+        // GEO, 0 is a valid latitude / longitude (equator, prime meridian)
+        if (
+            typeof this.data.location?.geo?.lat === 'number' &&
+            isFinite(this.data.location.geo.lat) &&
+            typeof this.data.location.geo.lon === 'number' &&
+            isFinite(this.data.location.geo.lon)
+        ) {
             g +=
                 'GEO:' +
                 escape(this.data.location.geo.lat, false) +
