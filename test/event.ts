@@ -1861,6 +1861,61 @@ describe('ical-generator Event', function () {
             assert.ok(string.includes(';X-ADDRESS="Hauptstr. 5, Berlin"'));
             assert.ok(string.includes(';X-TITLE="Standup: Room 3"'));
         });
+
+        it('should write GEO when the longitude is 0', function () {
+            const event = new ICalEvent(
+                { start: new Date() },
+                new ICalCalendar(),
+            );
+            event.location({
+                geo: { lat: 51.4769, lon: 0 },
+                radius: 40,
+                title: 'Royal Observatory',
+            });
+
+            const string = event.toString().replace(/\r\n /g, '');
+            assert.ok(string.includes(':geo:51.4769,0\r\n'));
+            assert.ok(string.includes('\r\nGEO:51.4769;0\r\n'));
+        });
+
+        it('should write GEO when the latitude is 0', function () {
+            const event = new ICalEvent(
+                { start: new Date() },
+                new ICalCalendar(),
+            );
+            event.location({
+                geo: { lat: 0, lon: -78.4558 },
+                title: 'Mitad del Mundo',
+            });
+            assert.ok(event.toString().includes('\r\nGEO:0;-78.4558\r\n'));
+
+            event.location({ geo: { lat: 0, lon: 0 } });
+            assert.ok(event.toString().includes('\r\nGEO:0;0\r\n'));
+        });
+
+        it('should not write GEO without geo coordinates', function () {
+            const event = new ICalEvent(
+                { start: new Date() },
+                new ICalCalendar(),
+            );
+            event.location('Europa-Park');
+            assert.ok(!event.toString().includes('GEO:'));
+        });
+
+        it('should not write GEO for a coordinate that is not finite', function () {
+            const event = new ICalEvent(
+                { start: new Date() },
+                new ICalCalendar(),
+            );
+            const location = { geo: { lat: 1, lon: 2 }, title: 'Somewhere' };
+            event.location(location);
+            location.geo.lat = NaN;
+            assert.ok(!event.toString().includes('GEO:'));
+
+            location.geo.lat = 1;
+            location.geo.lon = Infinity;
+            assert.ok(!event.toString().includes('GEO:'));
+        });
     });
 
     describe('description()', function () {
