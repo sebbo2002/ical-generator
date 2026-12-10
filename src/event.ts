@@ -9,6 +9,7 @@ import {
     checkDate,
     checkEnum,
     checkNameAndMail,
+    checkUri,
     escape,
     escapeParameterValue,
     formatDate,
@@ -544,7 +545,7 @@ export default class ICalEvent {
      * @since 3.2.0-develop.1
      */
     createAttachment(url: string): this {
-        this.data.attachments.push(url);
+        this.data.attachments.push(checkUri(url, 'attachment'));
         return this;
     }
 
@@ -1980,10 +1981,7 @@ export default class ICalEvent {
             if (this.data.organizer.email) {
                 g +=
                     'mailto:' +
-                    escape(
-                        this.data.organizer.mailto || this.data.organizer.email,
-                        false,
-                    );
+                    (this.data.organizer.mailto || this.data.organizer.email);
             }
 
             g += '\r\n';
@@ -2011,13 +2009,13 @@ export default class ICalEvent {
 
         // URL
         if (this.data.url) {
-            g += 'URL;VALUE=URI:' + escape(this.data.url, false) + '\r\n';
+            g += 'URL;VALUE=URI:' + this.data.url + '\r\n';
         }
 
         // ATTACHMENT
         if (this.data.attachments.length > 0) {
             this.data.attachments.forEach((url) => {
-                g += 'ATTACH:' + escape(url, false) + '\r\n';
+                g += 'ATTACH:' + url + '\r\n';
             });
         }
 
@@ -2210,7 +2208,7 @@ export default class ICalEvent {
             return this.data.url;
         }
 
-        this.data.url = url ? String(url) : null;
+        this.data.url = url ? checkUri(String(url), 'url') : null;
         return this;
     }
 

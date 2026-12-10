@@ -7,6 +7,7 @@ import {
     addOrGetCustomAttributes,
     checkDate,
     checkNameAndMail,
+    checkUri,
     escape,
     formatDate,
     generateCustomAttributes,
@@ -225,6 +226,7 @@ export default class ICalAlarm {
         if (!_attach.uri) {
             throw new Error('`attach.uri` is empty!');
         }
+        checkUri(_attach.uri, 'attach.uri');
 
         this.data.attach = {
             mime: _attach.mime,
@@ -522,13 +524,10 @@ export default class ICalAlarm {
                 'ATTACH;FMTTYPE=' +
                 quoteParameterValue(this.data.attach.mime) +
                 ':' +
-                escape(this.data.attach.uri, false) +
+                this.data.attach.uri +
                 '\r\n';
         } else if (this.data.type === 'audio' && this.data.attach) {
-            g +=
-                'ATTACH;VALUE=URI:' +
-                escape(this.data.attach.uri, false) +
-                '\r\n';
+            g += 'ATTACH;VALUE=URI:' + this.data.attach.uri + '\r\n';
         } else if (this.data.type === 'audio') {
             g += 'ATTACH;VALUE=URI:Basso\r\n';
         }

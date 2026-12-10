@@ -637,6 +637,47 @@ describe('ical-generator Alarm', function () {
             }, /`attach.uri`/);
         });
 
+        it('should throw if the uri contains a line break', function () {
+            const a = new ICalAlarm(
+                {},
+                new ICalEvent({ start: new Date() }, new ICalCalendar()),
+            );
+
+            assert.throws(function () {
+                a.attach('https://example.com/\r\nX-EVIL:injected');
+            }, /`attach.uri` must not contain a line break!/);
+        });
+
+        it('should write the uri without TEXT escaping (RFC 5545 3.3.13)', function () {
+            const a = new ICalAlarm(
+                {
+                    attach: 'https://example.com/a,b;c\\d.aud',
+                    trigger: 600,
+                    type: ICalAlarmType.audio,
+                },
+                new ICalEvent({ start: new Date() }, new ICalCalendar()),
+            );
+            assert.ok(
+                a
+                    .toString()
+                    .includes(
+                        '\r\nATTACH;VALUE=URI:https://example.com/a,b;c\\d.aud\r\n',
+                    ),
+            );
+
+            a.attach({
+                mime: 'audio/basic',
+                uri: 'https://example.com/a,b;c\\d.aud',
+            });
+            assert.ok(
+                a
+                    .toString()
+                    .includes(
+                        '\r\nATTACH;FMTTYPE=audio/basic:https://example.com/a,b;c\\d.aud\r\n',
+                    ),
+            );
+        });
+
         it('should quote the FMTTYPE parameter when required', function () {
             const a = new ICalAlarm(
                 {
