@@ -2098,6 +2098,38 @@ describe('ical-generator Event', function () {
             );
             assert.ok(string.includes(';EMAIL="a:b@example.com"'));
         });
+
+        it('should write the cal-address without TEXT escaping', function () {
+            const event = new ICalEvent(
+                { start: new Date() },
+                new ICalCalendar(),
+            );
+            event.organizer({
+                email: 'organizer@example.com',
+                mailto: 'office,team;a@example.com',
+                name: 'Organizer',
+            });
+
+            assert.ok(
+                event
+                    .toString()
+                    .includes(':mailto:office,team;a@example.com\r\n'),
+            );
+        });
+
+        it('should throw if the email contains a line break', function () {
+            const event = new ICalEvent(
+                { start: new Date() },
+                new ICalCalendar(),
+            );
+
+            assert.throws(function () {
+                event.organizer({
+                    email: 'organizer@example.com\r\nX-EVIL:injected',
+                    name: 'Organizer',
+                });
+            }, /`organizer.email` must not contain a line break!/);
+        });
     });
 
     describe('createAttendee()', function () {
@@ -2479,6 +2511,36 @@ describe('ical-generator Event', function () {
                 'http://github.com/sebbo2002/ical-generator',
             );
         });
+
+        it('should write the URI without TEXT escaping (RFC 5545 3.3.13)', function () {
+            const event = new ICalEvent(
+                {
+                    start: new Date(),
+                    url: 'https://example.com/report?ids=1,2;v=3&q=a\\b',
+                },
+                new ICalCalendar(),
+            );
+
+            assert.ok(
+                event
+                    .toString()
+                    .split('\r\n')
+                    .includes(
+                        'URL;VALUE=URI:https://example.com/report?ids=1,2;v=3&q=a\\b',
+                    ),
+            );
+        });
+
+        it('should throw if the URI contains a line break', function () {
+            const event = new ICalEvent(
+                { start: new Date() },
+                new ICalCalendar(),
+            );
+
+            assert.throws(function () {
+                event.url('https://example.com/\r\nX-EVIL:injected');
+            }, /`url` must not contain a line break!/);
+        });
     });
 
     describe('createAttachment()', function () {
@@ -2493,6 +2555,32 @@ describe('ical-generator Event', function () {
                 ),
                 event,
             );
+        });
+
+        it('should write the URI without TEXT escaping (RFC 5545 3.3.13)', function () {
+            const event = new ICalEvent(
+                { start: new Date() },
+                new ICalCalendar(),
+            );
+            event.createAttachment('https://example.com/files/a,b;c\\d.pdf');
+
+            assert.ok(
+                event
+                    .toString()
+                    .split('\r\n')
+                    .includes('ATTACH:https://example.com/files/a,b;c\\d.pdf'),
+            );
+        });
+
+        it('should throw if the URI contains a line break', function () {
+            const event = new ICalEvent(
+                { start: new Date() },
+                new ICalCalendar(),
+            );
+
+            assert.throws(function () {
+                event.createAttachment('https://example.com/\nX-EVIL:injected');
+            }, /`attachment` must not contain a line break!/);
         });
     });
 
