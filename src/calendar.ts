@@ -7,6 +7,7 @@ import ICalEvent, {
 import {
     addOrGetCustomAttributes,
     checkEnum,
+    escape,
     foldLines,
     generateCustomAttributes,
     isMomentDuration,
@@ -626,13 +627,14 @@ export default class ICalCalendar {
 
         // NAME
         if (this.data.name) {
-            g += 'NAME:' + this.data.name + '\r\n';
-            g += 'X-WR-CALNAME:' + this.data.name + '\r\n';
+            g += 'NAME:' + escape(this.data.name, false) + '\r\n';
+            g += 'X-WR-CALNAME:' + escape(this.data.name, false) + '\r\n';
         }
 
         // Description
         if (this.data.description) {
-            g += 'X-WR-CALDESC:' + this.data.description + '\r\n';
+            g +=
+                'X-WR-CALDESC:' + escape(this.data.description, false) + '\r\n';
         }
 
         // Timezone

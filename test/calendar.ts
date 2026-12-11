@@ -603,6 +603,22 @@ describe('ical-generator Calendar', function () {
             assert.ok(cal.toString().indexOf('X-WR-CALDESC:TEST') > -1);
         });
 
+        it('should escape the name and description', function () {
+            const cal = new ICalCalendar();
+            cal.name('Team; Room 1\nBerlin');
+            cal.description('First line\nSecond, line');
+            const str = cal.toString();
+            assert.ok(str.includes('\r\nNAME:Team\\; Room 1\\nBerlin\r\n'));
+            assert.ok(
+                str.includes('\r\nX-WR-CALNAME:Team\\; Room 1\\nBerlin\r\n'),
+            );
+            assert.ok(
+                str.includes(
+                    '\r\nX-WR-CALDESC:First line\\nSecond\\, line\r\n',
+                ),
+            );
+        });
+
         it('should include the timezone', function () {
             const cal = new ICalCalendar();
             cal.timezone('TEST');
