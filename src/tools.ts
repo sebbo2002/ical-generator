@@ -343,8 +343,9 @@ export function formatDate(
         return s;
     } else if (isMoment(d)) {
         // @see https://momentjs.com/timezone/docs/#/using-timezones/parsing-in-zone/
+        // All-day dates keep the object's own time zone, if it has one
         const m = timezone
-            ? isMomentTZ(d) && !d.tz()
+            ? isMomentTZ(d) && !(dateonly && d.tz())
                 ? d.clone().tz(timezone)
                 : d
             : floating || (dateonly && isMomentTZ(d) && d.tz())

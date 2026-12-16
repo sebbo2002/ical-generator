@@ -346,6 +346,29 @@ describe('ICalTools', function () {
                     '20180705T122400',
                 );
             });
+            it('should convert objects with another time zone to the event / calendar timezone', function () {
+                const date = momentTz.tz(
+                    '2026-03-10T09:00:00',
+                    'America/New_York',
+                );
+
+                assert.strictEqual(
+                    formatDate('Europe/Berlin', date, false, false),
+                    '20260310T140000',
+                );
+                assert.strictEqual(date.tz(), 'America/New_York');
+            });
+            it('should keep the day of all-day objects with another time zone', function () {
+                assert.strictEqual(
+                    formatDate(
+                        'Europe/Berlin',
+                        momentTz.tz('2026-03-10', 'Asia/Tokyo'),
+                        true,
+                        false,
+                    ),
+                    '20260310',
+                );
+            });
             it('should work with floating flag', function () {
                 assert.strictEqual(
                     formatDate(
