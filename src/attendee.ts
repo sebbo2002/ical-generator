@@ -7,7 +7,7 @@ import {
     addOrGetCustomAttributes,
     checkEnum,
     checkNameAndMail,
-    escape,
+    checkUri,
     escapeParameterValue,
     quoteParameterValue,
 } from './tools.ts';
@@ -330,7 +330,7 @@ export default class ICalAttendee {
             return this.data.email;
         }
 
-        this.data.email = email;
+        this.data.email = checkUri(email, 'email');
         return this;
     }
     /**
@@ -348,7 +348,7 @@ export default class ICalAttendee {
             return this.data.mailto;
         }
 
-        this.data.mailto = mailto || null;
+        this.data.mailto = mailto ? checkUri(mailto, 'mailto') : null;
         return this;
     }
     /**
@@ -602,10 +602,7 @@ export default class ICalAttendee {
                     .join(';');
         }
 
-        g +=
-            ':MAILTO:' +
-            escape(this.data.mailto || this.data.email, false) +
-            '\r\n';
+        g += ':MAILTO:' + (this.data.mailto || this.data.email) + '\r\n';
 
         return g;
     }

@@ -113,6 +113,26 @@ describe('ical-generator Attendee', function () {
             );
             assert.ok(a.toString().indexOf('mail@example.com') > -1);
         });
+
+        it('should write the cal-address without TEXT escaping', function () {
+            const a = new ICalAttendee(
+                { email: 'office,team;a@example.com' },
+                new ICalEvent({ start: new Date() }, new ICalCalendar()),
+            );
+            assert.ok(
+                a.toString().endsWith(':MAILTO:office,team;a@example.com\r\n'),
+            );
+        });
+
+        it('should throw if the email contains a line break', function () {
+            const a = new ICalAttendee(
+                { email: 'mail@example.com' },
+                new ICalEvent({ start: new Date() }, new ICalCalendar()),
+            );
+            assert.throws(function () {
+                a.email('mail@example.com\r\nX-EVIL:injected');
+            }, /`email` must not contain a line break!/);
+        });
     });
 
     describe('mailto()', function () {
@@ -146,6 +166,16 @@ describe('ical-generator Attendee', function () {
                 a.toString().indexOf('EMAIL=mail@example.com') > -1 &&
                     a.toString().indexOf('MAILTO:mail2@example2.com') > -1,
             );
+        });
+
+        it('should throw if mailto contains a line break', function () {
+            const a = new ICalAttendee(
+                { email: 'mail@example.com' },
+                new ICalEvent({ start: new Date() }, new ICalCalendar()),
+            );
+            assert.throws(function () {
+                a.mailto('mail2@example2.com\nX-EVIL:injected');
+            }, /`mailto` must not contain a line break!/);
         });
     });
 

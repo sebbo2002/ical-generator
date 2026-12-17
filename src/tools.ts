@@ -203,7 +203,24 @@ export function checkNameAndMail(
         throw new Error('`' + attribute + '.email` is empty!');
     }
 
+    checkUri(result.email, attribute + '.email');
+    if (result.mailto) {
+        checkUri(result.mailto, attribute + '.mailto');
+    }
+
     return result;
+}
+/**
+ * Checks that the given URI or cal-address contains no line break and
+ * returns it. These values are written without escaping (RFC 5545,
+ * section 3.3.13), so a line break would end the content line.
+ */
+export function checkUri(value: string, attribute: string): string {
+    if (/[\r\n]/.test(value)) {
+        throw new Error(`\`${attribute}\` must not contain a line break!`);
+    }
+
+    return value;
 }
 /**
  * Escapes special characters in the given string. `inQuotes` selects the
