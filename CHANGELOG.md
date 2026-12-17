@@ -1,3 +1,16 @@
+## [11.1.5](https://github.com/sebbo2002/ical-generator/compare/v11.1.4...v11.1.5) (2026-12-17)
+
+### Bug Fixes
+
+- **attendee:** write DELEGATED-TO and DELEGATED-FROM as mailto: cal-addresses ([d6ec7f3](https://github.com/sebbo2002/ical-generator/commit/d6ec7f3834f1e5012663843ca3c0cc7b124b86d2))
+- **calendar:** escape calendar name and description ([2b130d6](https://github.com/sebbo2002/ical-generator/commit/2b130d6793c596b6914bc6295fca7af42aea9838))
+- **event:** use the event time zone for all-day EXDATE ([04c053c](https://github.com/sebbo2002/ical-generator/commit/04c053c3d03624d5e43134df2a9531ca84621393))
+- **event:** write GEO when latitude or longitude is 0 ([79e139c](https://github.com/sebbo2002/ical-generator/commit/79e139c0bc4dfd5c471e92195111d65c32e01bb7))
+- **event:** write RRULE UNTIL in UTC when the event has a time zone ([05b6b30](https://github.com/sebbo2002/ical-generator/commit/05b6b303ec9c9a03c6045caa344e32499d95f8c2)), closes [#829](https://github.com/sebbo2002/ical-generator/issues/829)
+- **tools:** convert moment-timezone objects to the event time zone ([e58f392](https://github.com/sebbo2002/ical-generator/commit/e58f392bc36744cd0d3d78286bef91f5690f3400))
+- write DTSTAMP, CREATED, LAST-MODIFIED and absolute triggers in UTC ([20add11](https://github.com/sebbo2002/ical-generator/commit/20add115398f2f964ff29d32e1a58222e66d07d5))
+- write URI and CAL-ADDRESS values without TEXT escaping ([e004d07](https://github.com/sebbo2002/ical-generator/commit/e004d077401c62dbb9b6919723682d967ed17f45))
+
 ## [11.1.4](https://github.com/sebbo2002/ical-generator/compare/v11.1.3...v11.1.4) (2026-11-18)
 
 ### Bug Fixes
