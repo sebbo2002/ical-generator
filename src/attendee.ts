@@ -7,7 +7,7 @@ import {
     addOrGetCustomAttributes,
     checkEnum,
     checkNameAndMail,
-    escape,
+    checkUri,
     escapeParameterValue,
     quoteParameterValue,
 } from './tools.ts';
@@ -330,7 +330,7 @@ export default class ICalAttendee {
             return this.data.email;
         }
 
-        this.data.email = email;
+        this.data.email = checkUri(email, 'email');
         return this;
     }
     /**
@@ -348,7 +348,7 @@ export default class ICalAttendee {
             return this.data.mailto;
         }
 
-        this.data.mailto = mailto || null;
+        this.data.mailto = mailto ? checkUri(mailto, 'mailto') : null;
         return this;
     }
     /**
@@ -551,19 +551,25 @@ export default class ICalAttendee {
                 '"';
         }
 
-        // DELEGATED-TO
+        // DELEGATED-TO, as the cal-address the delegate is written with (RFC 5545 3.2.4)
         if (this.data.delegatedTo) {
             g +=
-                ';DELEGATED-TO="' +
-                escapeParameterValue(this.data.delegatedTo.email()) +
+                ';DELEGATED-TO="mailto:' +
+                escapeParameterValue(
+                    this.data.delegatedTo.mailto() ||
+                        this.data.delegatedTo.email(),
+                ) +
                 '"';
         }
 
-        // DELEGATED-FROM
+        // DELEGATED-FROM, as the cal-address the delegator is written with (RFC 5545 3.2.5)
         if (this.data.delegatedFrom) {
             g +=
-                ';DELEGATED-FROM="' +
-                escapeParameterValue(this.data.delegatedFrom.email()) +
+                ';DELEGATED-FROM="mailto:' +
+                escapeParameterValue(
+                    this.data.delegatedFrom.mailto() ||
+                        this.data.delegatedFrom.email(),
+                ) +
                 '"';
         }
 
@@ -596,10 +602,7 @@ export default class ICalAttendee {
                     .join(';');
         }
 
-        g +=
-            ':MAILTO:' +
-            escape(this.data.mailto || this.data.email, false) +
-            '\r\n';
+        g += ':MAILTO:' + (this.data.mailto || this.data.email) + '\r\n';
 
         return g;
     }

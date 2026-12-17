@@ -9,6 +9,7 @@ import {
     checkDate,
     checkEnum,
     checkNameAndMail,
+    checkUri,
     escape,
     escapeParameterValue,
     formatDate,
@@ -544,7 +545,7 @@ export default class ICalEvent {
      * @since 3.2.0-develop.1
      */
     createAttachment(url: string): this {
-        this.data.attachments.push(url);
+        this.data.attachments.push(checkUri(url, 'attachment'));
         return this;
     }
 
@@ -1614,10 +1615,8 @@ export default class ICalEvent {
         g += 'SEQUENCE:' + this.data.sequence + '\r\n';
 
         this.swapStartAndEndIfRequired();
-        g +=
-            'DTSTAMP:' +
-            formatDate(this.calendar.timezone(), this.data.stamp) +
-            '\r\n';
+        // RFC 5545 requires UTC for DTSTAMP, CREATED and LAST-MODIFIED
+        g += 'DTSTAMP:' + formatDate(null, this.data.stamp) + '\r\n';
         if (this.data.allDay) {
             g +=
                 'DTSTART;VALUE=DATE:' +
@@ -1694,10 +1693,14 @@ export default class ICalEvent {
                             true,
                         );
                 } else {
+                    // If the event has its own time zone, DTSTART has a TZID
+                    // and UNTIL must be in UTC (RFC 5545, section 3.3.10)
                     g +=
                         ';UNTIL=' +
                         formatDate(
-                            this.calendar.timezone(),
+                            this.data.timezone
+                                ? null
+                                : this.calendar.timezone(),
                             this.data.repeating.until,
                             false,
                             this.floating(),
@@ -1735,7 +1738,7 @@ export default class ICalEvent {
                         this.data.repeating.exclude
                             .map((excludedDate) => {
                                 return formatDate(
-                                    this.calendar.timezone(),
+                                    this.timezone(),
                                     excludedDate,
                                     true,
                                 );
@@ -1845,8 +1848,13 @@ export default class ICalEvent {
             }
         }
 
-        // GEO
-        if (this.data.location?.geo?.lat && this.data.location.geo.lon) {
+        // GEO, 0 is a valid latitude / longitude (equator, prime meridian)
+        if (
+            typeof this.data.location?.geo?.lat === 'number' &&
+            isFinite(this.data.location.geo.lat) &&
+            typeof this.data.location.geo.lon === 'number' &&
+            isFinite(this.data.location.geo.lon)
+        ) {
             g +=
                 'GEO:' +
                 escape(this.data.location.geo.lat, false) +
@@ -1982,10 +1990,7 @@ export default class ICalEvent {
             if (this.data.organizer.email) {
                 g +=
                     'mailto:' +
-                    escape(
-                        this.data.organizer.mailto || this.data.organizer.email,
-                        false,
-                    );
+                    (this.data.organizer.mailto || this.data.organizer.email);
             }
 
             g += '\r\n';
@@ -2013,13 +2018,13 @@ export default class ICalEvent {
 
         // URL
         if (this.data.url) {
-            g += 'URL;VALUE=URI:' + escape(this.data.url, false) + '\r\n';
+            g += 'URL;VALUE=URI:' + this.data.url + '\r\n';
         }
 
         // ATTACHMENT
         if (this.data.attachments.length > 0) {
             this.data.attachments.forEach((url) => {
-                g += 'ATTACH:' + escape(url, false) + '\r\n';
+                g += 'ATTACH:' + url + '\r\n';
             });
         }
 
@@ -2046,17 +2051,14 @@ export default class ICalEvent {
 
         // CREATED
         if (this.data.created) {
-            g +=
-                'CREATED:' +
-                formatDate(this.calendar.timezone(), this.data.created) +
-                '\r\n';
+            g += 'CREATED:' + formatDate(null, this.data.created) + '\r\n';
         }
 
         // LAST-MODIFIED
         if (this.data.lastModified) {
             g +=
                 'LAST-MODIFIED:' +
-                formatDate(this.calendar.timezone(), this.data.lastModified) +
+                formatDate(null, this.data.lastModified) +
                 '\r\n';
         }
 
@@ -2215,7 +2217,7 @@ export default class ICalEvent {
             return this.data.url;
         }
 
-        this.data.url = url ? String(url) : null;
+        this.data.url = url ? checkUri(String(url), 'url') : null;
         return this;
     }
 

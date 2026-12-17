@@ -27,6 +27,7 @@ import {
     checkDate,
     checkEnum,
     checkNameAndMail,
+    checkUri,
     escape,
     escapeParameterValue,
     foldLines,
@@ -344,6 +345,29 @@ describe('ICalTools', function () {
                         false,
                     ),
                     '20180705T122400',
+                );
+            });
+            it('should convert objects with another time zone to the event / calendar timezone', function () {
+                const date = momentTz.tz(
+                    '2026-03-10T09:00:00',
+                    'America/New_York',
+                );
+
+                assert.strictEqual(
+                    formatDate('Europe/Berlin', date, false, false),
+                    '20260310T140000',
+                );
+                assert.strictEqual(date.tz(), 'America/New_York');
+            });
+            it('should keep the day of all-day objects with another time zone', function () {
+                assert.strictEqual(
+                    formatDate(
+                        'Europe/Berlin',
+                        momentTz.tz('2026-03-10', 'Asia/Tokyo'),
+                        true,
+                        false,
+                    ),
+                    '20260310',
                 );
             });
             it('should work with floating flag', function () {
@@ -745,6 +769,48 @@ describe('ICalTools', function () {
                 name: 'A',
                 sentBy: undefined,
             });
+        });
+        it('should throw on a line break in email or mailto', function () {
+            assert.throws(
+                () =>
+                    checkNameAndMail('organizer', {
+                        email: 'a@b.com\r\nX-EVIL:injected',
+                        name: 'A',
+                    }),
+                /`organizer.email` must not contain a line break!/,
+            );
+            assert.throws(
+                () =>
+                    checkNameAndMail('organizer', {
+                        email: 'a@b.com',
+                        mailto: 'c@d.com\nX-EVIL:injected',
+                        name: 'A',
+                    }),
+                /`organizer.mailto` must not contain a line break!/,
+            );
+        });
+    });
+
+    describe('checkUri()', function () {
+        it('should return the value unchanged', function () {
+            assert.strictEqual(
+                checkUri('https://example.com/?ids=1,2;v=3', 'url'),
+                'https://example.com/?ids=1,2;v=3',
+            );
+            assert.strictEqual(
+                checkUri(' https://example.com/ ', 'url'),
+                ' https://example.com/ ',
+            );
+        });
+        it('should throw on \\r or \\n', function () {
+            assert.throws(
+                () => checkUri('https://example.com/\r', 'url'),
+                /`url` must not contain a line break!/,
+            );
+            assert.throws(
+                () => checkUri('https://example.com/\n', 'url'),
+                /`url` must not contain a line break!/,
+            );
         });
     });
 

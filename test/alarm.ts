@@ -200,6 +200,23 @@ describe('ical-generator Alarm', function () {
                     .includes('TRIGGER;VALUE=DATE-TIME:20150201T133845Z'),
             );
         });
+
+        it('should write an absolute trigger in UTC when a timezone is set', function () {
+            const a = new ICalAlarm(
+                { trigger: new Date('2015-02-01T13:38:45Z') },
+                new ICalEvent(
+                    { start: new Date(), timezone: 'America/New_York' },
+                    new ICalCalendar({ timezone: 'Europe/Berlin' }),
+                ),
+            );
+
+            assert.ok(
+                a
+                    .toString()
+                    .includes('TRIGGER;VALUE=DATE-TIME:20150201T133845Z\r\n'),
+                a.toString(),
+            );
+        });
     });
 
     describe('triggerAfter()', function () {
@@ -618,6 +635,47 @@ describe('ical-generator Alarm', function () {
                 // @ts-ignore
                 a.attach({ mime: 'audio/basic' });
             }, /`attach.uri`/);
+        });
+
+        it('should throw if the uri contains a line break', function () {
+            const a = new ICalAlarm(
+                {},
+                new ICalEvent({ start: new Date() }, new ICalCalendar()),
+            );
+
+            assert.throws(function () {
+                a.attach('https://example.com/\r\nX-EVIL:injected');
+            }, /`attach.uri` must not contain a line break!/);
+        });
+
+        it('should write the uri without TEXT escaping (RFC 5545 3.3.13)', function () {
+            const a = new ICalAlarm(
+                {
+                    attach: 'https://example.com/a,b;c\\d.aud',
+                    trigger: 600,
+                    type: ICalAlarmType.audio,
+                },
+                new ICalEvent({ start: new Date() }, new ICalCalendar()),
+            );
+            assert.ok(
+                a
+                    .toString()
+                    .includes(
+                        '\r\nATTACH;VALUE=URI:https://example.com/a,b;c\\d.aud\r\n',
+                    ),
+            );
+
+            a.attach({
+                mime: 'audio/basic',
+                uri: 'https://example.com/a,b;c\\d.aud',
+            });
+            assert.ok(
+                a
+                    .toString()
+                    .includes(
+                        '\r\nATTACH;FMTTYPE=audio/basic:https://example.com/a,b;c\\d.aud\r\n',
+                    ),
+            );
         });
 
         it('should quote the FMTTYPE parameter when required', function () {

@@ -203,7 +203,24 @@ export function checkNameAndMail(
         throw new Error('`' + attribute + '.email` is empty!');
     }
 
+    checkUri(result.email, attribute + '.email');
+    if (result.mailto) {
+        checkUri(result.mailto, attribute + '.mailto');
+    }
+
     return result;
+}
+/**
+ * Checks that the given URI or cal-address contains no line break and
+ * returns it. These values are written without escaping (RFC 5545,
+ * section 3.3.13), so a line break would end the content line.
+ */
+export function checkUri(value: string, attribute: string): string {
+    if (/[\r\n]/.test(value)) {
+        throw new Error(`\`${attribute}\` must not contain a line break!`);
+    }
+
+    return value;
 }
 /**
  * Escapes special characters in the given string. `inQuotes` selects the
@@ -343,13 +360,14 @@ export function formatDate(
         return s;
     } else if (isMoment(d)) {
         // @see https://momentjs.com/timezone/docs/#/using-timezones/parsing-in-zone/
+        // All-day dates keep the object's own time zone, if it has one
         const m = timezone
-            ? isMomentTZ(d) && !d.tz()
+            ? isMomentTZ(d) && !(dateonly && d.tz())
                 ? d.clone().tz(timezone)
                 : d
             : floating || (dateonly && isMomentTZ(d) && d.tz())
               ? d
-              : d.utc();
+              : d.clone().utc();
 
         return (
             m.format('YYYYMMDD') +
