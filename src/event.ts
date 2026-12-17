@@ -1692,10 +1692,14 @@ export default class ICalEvent {
                             true,
                         );
                 } else {
+                    // If the event has its own time zone, DTSTART has a TZID
+                    // and UNTIL must be in UTC (RFC 5545, section 3.3.10)
                     g +=
                         ';UNTIL=' +
                         formatDate(
-                            this.calendar.timezone(),
+                            this.data.timezone
+                                ? null
+                                : this.calendar.timezone(),
                             this.data.repeating.until,
                             false,
                             this.floating(),

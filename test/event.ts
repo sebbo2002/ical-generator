@@ -1708,6 +1708,32 @@ describe('ical-generator Event', function () {
             assert.strictEqual(until[1], '20250324T000000Z');
         });
 
+        it('should render UNTIL in UTC if the event has a timezone and the calendar has one too', function () {
+            const e = new ICalEvent(
+                {
+                    repeating: {
+                        freq: ICalEventRepeatingFreq.DAILY,
+                        until: moment.tz(
+                            '2026-12-05T10:00:00',
+                            'America/New_York',
+                        ),
+                    },
+                    start: moment.tz('2026-12-01T10:00:00', 'America/New_York'),
+                    timezone: 'America/New_York',
+                },
+                new ICalCalendar({ timezone: 'America/New_York' }),
+            );
+
+            const lines = e.toString().split('\r\n');
+            assert.ok(
+                lines.includes('DTSTART;TZID=America/New_York:20261201T100000'),
+            );
+            // RFC 5545 3.3.10: DTSTART has a TZID, so UNTIL must be in UTC
+            assert.ok(
+                lines.includes('RRULE:FREQ=DAILY;UNTIL=20261205T150000Z'),
+            );
+        });
+
         it('should render EXDATE in the same DATE frame as DTSTART for all-day events with event timezone', function () {
             // 2026-12-01 00:00 in Tokyo
             const date = moment.utc('2026-11-30T15:00:00Z');
