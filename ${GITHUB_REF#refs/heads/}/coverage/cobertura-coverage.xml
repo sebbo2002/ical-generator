@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE coverage SYSTEM "http://cobertura.sourceforge.net/xml/coverage-04.dtd">
-<coverage lines-valid="5890" lines-covered="5844" line-rate="0.9921" branches-valid="1213" branches-covered="1171" branch-rate="0.9653" timestamp="1797537838965" complexity="0" version="0.1">
+<coverage lines-valid="5890" lines-covered="5844" line-rate="0.9921" branches-valid="1213" branches-covered="1171" branch-rate="0.9653" timestamp="1797964009049" complexity="0" version="0.1">
   <sources>
     <source>/home/runner/work/ical-generator/ical-generator</source>
   </sources>
