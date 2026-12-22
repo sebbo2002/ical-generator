@@ -141,5 +141,5 @@
         "test": "mocha"
     },
     "type": "module",
-    "version": "11.1.5"
+    "version": "11.1.6-develop.1"
 }
