@@ -438,6 +438,24 @@ describe('ical-generator Alarm', function () {
             a.relatesTo(ICalAlarmRelatesTo.end);
             assert.ok(a.toString().indexOf('RELATED=END') > -1);
         });
+
+        it('should be set by the constructor', function () {
+            const event = new ICalEvent(
+                { start: new Date() },
+                new ICalCalendar(),
+            );
+            const a = new ICalAlarm(
+                { relatesTo: ICalAlarmRelatesTo.start, triggerAfter: 600 },
+                event,
+            );
+
+            assert.strictEqual(a.relatesTo(), ICalAlarmRelatesTo.start);
+            assert.ok(a.toString().includes('TRIGGER;RELATED=START:PT10M\r\n'));
+
+            // also after a toJSON() round trip
+            const b = new ICalAlarm(a.toJSON(), event);
+            assert.strictEqual(b.toString(), a.toString());
+        });
     });
 
     describe('repeat()', function () {
