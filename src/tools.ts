@@ -361,13 +361,17 @@ export function formatDate(
     } else if (isMoment(d)) {
         // @see https://momentjs.com/timezone/docs/#/using-timezones/parsing-in-zone/
         // All-day dates keep the object's own time zone, if it has one
-        const m = timezone
+        const zoned = timezone
             ? isMomentTZ(d) && !(dateonly && d.tz())
                 ? d.clone().tz(timezone)
                 : d
             : floating || (dateonly && isMomentTZ(d) && d.tz())
               ? d
               : d.clone().utc();
+
+        // RFC 5545 only allows the digits 0-9, but format() uses those of the
+        // locale. moment's locale() changes the object itself, so clone it first
+        const m = zoned.clone().locale?.('en') ?? zoned;
 
         return (
             m.format('YYYYMMDD') +
@@ -382,10 +386,15 @@ export function formatDate(
               ? d
               : d.setZone('utc');
 
+        // RFC 5545 only allows the digits 0-9 and the Gregorian calendar
+        const opts = { numberingSystem: 'latn', outputCalendar: 'gregory' };
+
         return (
-            m.toFormat('yyyyLLdd') +
+            m.toFormat('yyyyLLdd', opts) +
             (!dateonly
-                ? 'T' + m.toFormat('HHmmss') + (floating || timezone ? '' : 'Z')
+                ? 'T' +
+                  m.toFormat('HHmmss', opts) +
+                  (floating || timezone ? '' : 'Z')
                 : '')
         );
     } else if (isTemporalZonedDateTime(d)) {
