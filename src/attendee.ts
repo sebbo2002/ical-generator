@@ -462,11 +462,11 @@ export default class ICalAttendee {
      */
     sentBy(email: null | string): this;
     sentBy(email?: null | string): null | string | this {
-        if (!email) {
+        if (email === undefined) {
             return this.data.sentBy;
         }
 
-        this.data.sentBy = email;
+        this.data.sentBy = email || null;
         return this;
     }
     /**
