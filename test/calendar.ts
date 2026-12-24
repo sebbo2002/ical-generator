@@ -270,6 +270,19 @@ describe('ical-generator Calendar', function () {
             cal.url(null);
             assert.strictEqual(cal.url(), null);
         });
+
+        it('should throw if the URI contains a line break', function () {
+            const cal = new ICalCalendar();
+
+            assert.throws(function () {
+                cal.source('https://example.com/\nX-EVIL:injected');
+            }, /`source` must not contain a line break!/);
+            assert.throws(function () {
+                new ICalCalendar({
+                    source: 'https://example.com/\r\nX-EVIL:injected',
+                });
+            }, /`source` must not contain a line break!/);
+        });
     });
 
     describe('url()', function () {
@@ -300,6 +313,19 @@ describe('ical-generator Calendar', function () {
                 summary: 'Example Event',
             });
             assert.ok(cal.url(), 'https://example.com/calendar.ical');
+        });
+
+        it('should throw if the URI contains a line break', function () {
+            const cal = new ICalCalendar();
+
+            assert.throws(function () {
+                cal.url('https://example.com/\r\nX-EVIL:injected');
+            }, /`url` must not contain a line break!/);
+            assert.throws(function () {
+                new ICalCalendar({
+                    url: 'https://example.com/\rX-EVIL:injected',
+                });
+            }, /`url` must not contain a line break!/);
         });
     });
 
