@@ -1846,6 +1846,20 @@ describe('ical-generator Event', function () {
             assert.strictEqual(location?.title, 'Europa-Park');
         });
 
+        it('should treat an empty string as no location', function () {
+            const calendar = new ICalCalendar();
+            const event = calendar.createEvent({
+                location: '',
+                start: new Date(),
+            });
+            assert.strictEqual(event.location(), null);
+
+            const restored = new ICalCalendar(
+                JSON.parse(JSON.stringify(calendar)),
+            );
+            assert.strictEqual(restored.toString(), calendar.toString());
+        });
+
         it('should throw error when location is not valid', function () {
             const event = new ICalEvent(
                 {
