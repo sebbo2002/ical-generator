@@ -204,6 +204,16 @@ describe('ical-generator Attendee', function () {
             assert.ok(a.toString().includes('bar@example.com'));
         });
 
+        it('should clear the value when set to null', function () {
+            const a = new ICalAttendee(
+                { email: 'foo@example.com', sentBy: 'bar@example.com' },
+                new ICalEvent({ start: new Date() }, new ICalCalendar()),
+            );
+            assert.deepStrictEqual(a, a.sentBy(null));
+            assert.strictEqual(a.sentBy(), null);
+            assert.ok(!a.toString().includes('SENT-BY'));
+        });
+
         it('should escape the double quote in the quoted parameter value', function () {
             const a = new ICalAttendee(
                 {
