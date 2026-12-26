@@ -1557,6 +1557,36 @@ describe('ical-generator Event', function () {
                 lines.includes('EXDATE;TZID=Europe/Berlin:20260117T090000'),
             );
         });
+        for (const allDay of [false, true]) {
+            it(
+                'should not render empty repeating lists' +
+                    (allDay ? ' for all-day events' : ''),
+                function () {
+                    const e = new ICalEvent(
+                        {
+                            allDay,
+                            repeating: {
+                                byDay: [],
+                                byMonth: [],
+                                byMonthDay: [],
+                                bySetPos: [],
+                                count: 3,
+                                exclude: [],
+                                freq: ICalEventRepeatingFreq.WEEKLY,
+                            },
+                            start: new Date('2026-01-05T10:00:00Z'),
+                        },
+                        new ICalCalendar(),
+                    );
+
+                    const lines = e.toString().split('\r\n');
+                    assert.deepStrictEqual(
+                        lines.filter((l) => /^(RRULE|EXDATE)/.test(l)),
+                        ['RRULE:FREQ=WEEKLY;COUNT=3'],
+                    );
+                },
+            );
+        }
         it('should add RRULE: prefix for single line string if not already there', function () {
             const e = new ICalEvent({ start: new Date() }, new ICalCalendar());
             const rule =

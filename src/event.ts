@@ -1708,19 +1708,19 @@ export default class ICalEvent {
                 }
             }
 
-            if (this.data.repeating.byDay) {
+            if (this.data.repeating.byDay?.length) {
                 g += ';BYDAY=' + this.data.repeating.byDay.join(',');
             }
 
-            if (this.data.repeating.byMonth) {
+            if (this.data.repeating.byMonth?.length) {
                 g += ';BYMONTH=' + this.data.repeating.byMonth.join(',');
             }
 
-            if (this.data.repeating.byMonthDay) {
+            if (this.data.repeating.byMonthDay?.length) {
                 g += ';BYMONTHDAY=' + this.data.repeating.byMonthDay.join(',');
             }
 
-            if (this.data.repeating.bySetPos) {
+            if (this.data.repeating.bySetPos?.length) {
                 g += ';BYSETPOS=' + this.data.repeating.bySetPos.join(',');
             }
 
@@ -1731,7 +1731,7 @@ export default class ICalEvent {
             g += '\r\n';
 
             // REPEATING EXCLUSION
-            if (this.data.repeating.exclude) {
+            if (this.data.repeating.exclude?.length) {
                 if (this.data.allDay) {
                     g +=
                         'EXDATE;VALUE=DATE:' +
