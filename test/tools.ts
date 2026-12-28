@@ -1791,7 +1791,8 @@ describe('ICalTools', function () {
             const json = toJSON(zdt);
             assert.ok(typeof json === 'string');
             checkDate(json, 'test');
-            toDate(json);
+            assert.strictEqual(json, '2018-07-05T16:24:00Z');
+            assert.strictEqual(toDate(json).getTime(), zdt.epochMilliseconds);
         });
         it('should work with Temporal.PlainDateTime', function () {
             const pdt = Temporal.PlainDateTime.from({
