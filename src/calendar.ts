@@ -7,6 +7,7 @@ import ICalEvent, {
 import {
     addOrGetCustomAttributes,
     checkEnum,
+    checkUri,
     escape,
     foldLines,
     generateCustomAttributes,
@@ -487,7 +488,7 @@ export default class ICalCalendar {
             return this.data.source;
         }
 
-        this.data.source = source || null;
+        this.data.source = source ? checkUri(String(source), 'source') : null;
         return this;
     }
     /**
@@ -747,7 +748,7 @@ export default class ICalCalendar {
             return this.data.url;
         }
 
-        this.data.url = url || null;
+        this.data.url = url ? checkUri(String(url), 'url') : null;
         return this;
     }
     /**
