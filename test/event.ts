@@ -65,6 +65,34 @@ describe('ical-generator Event', function () {
             assert.deepStrictEqual(event.toJSON(), data);
         });
 
+        it('should preserve a numeric zero UID for a recurring event and its exception', function () {
+            const start = new Date('2026-03-07T14:00:00Z');
+            const cal = new ICalCalendar({
+                events: [
+                    {
+                        id: 0,
+                        repeating: {
+                            count: 2,
+                            freq: ICalEventRepeatingFreq.DAILY,
+                        },
+                        start,
+                    },
+                    {
+                        id: 0,
+                        recurrenceId: new Date('2026-03-08T14:00:00Z'),
+                        sequence: 1,
+                        start: new Date('2026-03-08T16:00:00Z'),
+                    },
+                ],
+            });
+
+            const uids = cal
+                .toString()
+                .split('\r\n')
+                .filter((line) => line.startsWith('UID:'));
+            assert.deepStrictEqual(uids, ['UID:0', 'UID:0']);
+        });
+
         it("shouldn't work without calendar reference", function () {
             assert.throws(function () {
                 // @ts-ignore

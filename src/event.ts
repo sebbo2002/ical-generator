@@ -221,7 +221,7 @@ export default class ICalEvent {
             throw new Error('`calendar` option required!');
         }
 
-        if (data.id) this.id(data.id);
+        if (data.id || data.id === 0) this.id(data.id);
         if (data.sequence !== undefined) this.sequence(data.sequence);
         if (data.start) this.start(data.start);
         if (data.end !== undefined) this.end(data.end);
