@@ -103,7 +103,10 @@ export interface ICalLocationWithTitle {
 export interface ICalLuxonDateTimeStub {
     get isValid(): boolean;
     setZone(zone?: string): ICalLuxonDateTimeStub;
-    toFormat(fmt: string): string;
+    toFormat(
+        fmt: string,
+        opts?: { numberingSystem?: string; outputCalendar?: string },
+    ): string;
     toJSDate(): Date;
     toJSON(): null | string;
     zone: { type: string };
@@ -117,6 +120,7 @@ export interface ICalMomentStub {
     clone(): ICalMomentStub;
     format(format?: string): string;
     isValid(): boolean;
+    locale?(locale: string): ICalMomentStub;
     toDate(): Date;
     toJSON(): string;
     utc(): ICalMomentStub;

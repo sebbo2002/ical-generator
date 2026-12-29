@@ -8,6 +8,8 @@ import dayJsUTCPlugin from 'dayjs/plugin/utc.js';
 import { DateTime } from 'luxon';
 import moment from 'moment';
 import momentTz from 'moment-timezone';
+import 'moment/locale/ar.js';
+import 'moment/locale/hi.js';
 import { Temporal } from 'temporal-polyfill';
 
 import type {
@@ -54,6 +56,9 @@ import {
 
 dayjs.extend(dayJsUTCPlugin);
 dayjs.extend(dayJsTimezonePlugin);
+
+// importing a moment locale also makes it the global one
+moment.locale('en');
 
 describe('ICalTools', function () {
     describe('formatDate()', function () {
@@ -323,6 +328,50 @@ describe('ICalTools', function () {
                     '20180705T182400',
                 );
             });
+            it('should use the digits 0-9 with a non-Latin locale and not change the given object', function () {
+                for (const locale of ['ar', 'hi']) {
+                    const date = moment
+                        .utc('2018-07-05T18:24:00.052Z')
+                        .locale(locale);
+                    const text = date.format();
+
+                    assert.strictEqual(
+                        formatDate(null, date, false, false),
+                        '20180705T182400Z',
+                    );
+                    assert.strictEqual(
+                        formatDate('Canada/Saskatchewan', date, false, false),
+                        '20180705T122400',
+                    );
+                    assert.strictEqual(
+                        formatDate(null, date, false, true),
+                        '20180705T182400',
+                    );
+                    assert.strictEqual(
+                        formatDate(null, date, true, false),
+                        '20180705',
+                    );
+                    assert.strictEqual(date.locale(), locale);
+                    assert.strictEqual(date.format(), text);
+                }
+            });
+            it('should work with objects without a locale() method', function () {
+                const date = moment.utc('2018-07-05T18:24:00.052Z');
+                const stub: ICalMomentStub & { _isAMomentObject: boolean } = {
+                    _isAMomentObject: true,
+                    clone: () => stub,
+                    format: (format) => date.format(format),
+                    isValid: () => true,
+                    toDate: () => date.toDate(),
+                    toJSON: () => date.toJSON(),
+                    utc: () => stub,
+                };
+
+                assert.strictEqual(
+                    formatDate(null, stub, false, false),
+                    '20180705T182400Z',
+                );
+            });
         });
         describe('moment-timezone.js', function () {
             it('should work without setting a timezone', function () {
@@ -381,6 +430,22 @@ describe('ICalTools', function () {
                     '20180705T182400',
                 );
             });
+            it('should use the digits 0-9 with a non-Latin locale and not change the given object', function () {
+                const date = momentTz
+                    .tz('2018-07-05T23:24:00', 'Canada/Saskatchewan')
+                    .locale('ar');
+
+                assert.strictEqual(
+                    formatDate(null, date, true, false),
+                    '20180705',
+                );
+                assert.strictEqual(
+                    formatDate('Europe/Berlin', date, false, false),
+                    '20180706T072400',
+                );
+                assert.strictEqual(date.locale(), 'ar');
+                assert.strictEqual(date.tz(), 'Canada/Saskatchewan');
+            });
         });
         describe('Luxon', function () {
             it('should work without setting a timezone', function () {
@@ -438,6 +503,37 @@ describe('ICalTools', function () {
                     ),
                     '20240317',
                 );
+            });
+            it('should use the digits 0-9 and the Gregorian calendar with any locale settings', function () {
+                for (const settings of [
+                    { locale: 'ar-EG' },
+                    { locale: 'fa' },
+                    { numberingSystem: 'deva' },
+                    { outputCalendar: 'persian' },
+                ] as const) {
+                    const date = DateTime.fromISO('2018-07-05T18:24:00.052Z', {
+                        zone: 'utc',
+                    }).reconfigure(settings);
+                    const text = date.toFormat('yyyy-LL-dd');
+
+                    assert.strictEqual(
+                        formatDate(null, date, false, false),
+                        '20180705T182400Z',
+                    );
+                    assert.strictEqual(
+                        formatDate('Canada/Saskatchewan', date, false, false),
+                        '20180705T122400',
+                    );
+                    assert.strictEqual(
+                        formatDate(null, date, false, true),
+                        '20180705T182400',
+                    );
+                    assert.strictEqual(
+                        formatDate(null, date, true, false),
+                        '20180705',
+                    );
+                    assert.strictEqual(date.toFormat('yyyy-LL-dd'), text);
+                }
             });
         });
         describe('Day.js', function () {
