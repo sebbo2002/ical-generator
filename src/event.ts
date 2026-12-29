@@ -890,9 +890,9 @@ export default class ICalEvent {
             return this.data.location;
         }
         if (typeof location === 'string') {
-            this.data.location = {
-                title: location,
-            };
+            // An empty title is not a valid location object, so `toJSON()`
+            // would return data the constructor rejects.
+            this.data.location = location ? { title: location } : null;
             return this;
         }
         if (
