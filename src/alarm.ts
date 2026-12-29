@@ -154,6 +154,7 @@ export default class ICalAlarm {
             this.triggerBefore(data.triggerBefore);
         if ('triggerAfter' in data && data.triggerAfter !== undefined)
             this.triggerAfter(data.triggerAfter);
+        if (data.relatesTo !== undefined) this.relatesTo(data.relatesTo);
         if (data.repeat) this.repeat(data.repeat);
         if (data.attach !== undefined) this.attach(data.attach);
         if (data.description !== undefined) this.description(data.description);
