@@ -793,10 +793,11 @@ export function toJSON(
         return value;
     }
 
-    // Temporal.ZonedDateTime needs special handling to convert to UTC first
-    // as [Timezone] info is not supported as a string input format
+    // Temporal.ZonedDateTime needs special handling as [Timezone] info is not
+    // supported as a string input format. Use the UTC instant, so the string
+    // isn't read as local time again.
     if (isTemporalZonedDateTime(value)) {
-        return toJSON(value.withTimeZone('UTC').toPlainDateTime());
+        return value.toInstant().toJSON();
     }
 
     // Temporal types have toJSON() method that returns ISO strings
