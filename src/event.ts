@@ -1927,14 +1927,14 @@ export default class ICalEvent {
                         );
                     }
 
-                    g += travelStartParameters.join(';');
+                    g += travelStartParameters.join(';') + ':';
 
                     if (
                         'geo' in this.data.travelTime.startFrom.location &&
                         this.data.travelTime.startFrom.location.geo
                     ) {
                         g +=
-                            ':geo:' +
+                            'geo:' +
                             escape(
                                 this.data.travelTime.startFrom.location.geo
                                     ?.lat,
