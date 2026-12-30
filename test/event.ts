@@ -3175,6 +3175,51 @@ describe('ical-generator Event', function () {
             );
         });
 
+        it('should write the start with its geo as value', function () {
+            const e = new ICalEvent(
+                { location: 'Office', start: new Date() },
+                new ICalCalendar(),
+            );
+            e.travelTime({
+                seconds: 60 * 15,
+                startFrom: {
+                    location: { geo: { lat: 0, lon: 10.5 }, title: 'Home' },
+                    transportation: ICalEventTravelTimeTransportation.CAR,
+                },
+            });
+
+            const lines = e.toString().split('\r\n');
+            assert.ok(
+                lines.includes(
+                    'X-APPLE-TRAVEL-START;ROUTING=CAR;VALUE=URI;X-TITLE=Home:geo:0,10.5',
+                ),
+            );
+        });
+
+        it('should write the start with an empty value if it has no geo', function () {
+            const e = new ICalEvent(
+                { location: 'Office', start: new Date() },
+                new ICalCalendar(),
+            );
+            e.travelTime({
+                seconds: 60 * 15,
+                startFrom: {
+                    location: {
+                        address: 'Turmstr. 39',
+                        title: 'Home',
+                    },
+                    transportation: ICalEventTravelTimeTransportation.CAR,
+                },
+            });
+
+            const lines = e.toString().split('\r\n');
+            assert.ok(
+                lines.includes(
+                    'X-APPLE-TRAVEL-START;ROUTING=CAR;VALUE=URI;X-ADDRESS=Turmstr. 39;X-TITLE=Home:',
+                ),
+            );
+        });
+
         it('should throw if zero or negative', function () {
             const e = new ICalEvent(
                 {
