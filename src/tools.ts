@@ -391,12 +391,11 @@ export function formatDate(
     } else if (isTemporalZonedDateTime(d)) {
         let t = d;
 
-        // try to convert to the specified timezone
+        // All-day dates (#592) and floating times keep the object's own zone
+        // unless a different timezone is specified.
         if (timezone) {
             t = d.withTimeZone(timezone);
-        }
-        // all-day dates keep the object's own time zone (see #592)
-        if (!timezone && !dateonly && d.timeZoneId !== 'UTC') {
+        } else if (!dateonly && !floating && d.timeZoneId !== 'UTC') {
             t = d.withTimeZone('UTC');
         }
 

@@ -587,6 +587,19 @@ describe('ICalTools', function () {
                     '20180705T182400',
                 );
             });
+            it('should keep the local time of a floating ZonedDateTime', function () {
+                const zdt = Temporal.ZonedDateTime.from(
+                    '2026-07-05T00:30:00+09:00[Asia/Tokyo]',
+                );
+                assert.strictEqual(
+                    formatDate(null, zdt, false, true),
+                    '20260705T003000',
+                );
+                assert.strictEqual(
+                    formatDate(null, zdt, false, false),
+                    '20260704T153000Z',
+                );
+            });
             it('should work with floating flag (PlainDateTime)', function () {
                 const pdt = Temporal.PlainDateTime.from({
                     day: 5,
