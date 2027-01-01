@@ -1121,6 +1121,15 @@ describe('ICalTools', function () {
             assert.strictEqual(toDurationString(-3600), '-PT1H');
         });
 
+        it('should write zero minutes between hours and seconds', async function () {
+            // RFC 5545, section 3.3.6: dur-hour can only be followed by dur-minute
+            assert.strictEqual(toDurationString(3605), 'PT1H0M5S');
+            assert.strictEqual(toDurationString(-3605), '-PT1H0M5S');
+            assert.strictEqual(toDurationString(90005), 'P1DT1H0M5S');
+            assert.strictEqual(toDurationString(86405), 'P1DT5S');
+            assert.strictEqual(toDurationString(3660), 'PT1H1M');
+        });
+
         it('should round to whole seconds', async function () {
             // RFC 5545 durations only allow integer seconds
             assert.strictEqual(toDurationString(1.5), 'PT2S');
