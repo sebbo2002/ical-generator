@@ -762,13 +762,16 @@ export function toDurationString(seconds: number): string {
     string += 'T';
 
     // HOURS
-    if (seconds >= 3600) {
+    const hasHours = seconds >= 3600;
+    if (hasHours) {
         string += Math.floor(seconds / 3600) + 'H';
         seconds %= 3600;
     }
 
     // MINUTES
-    if (seconds >= 60) {
+    // RFC 5545 only allows seconds after minutes, so hours and seconds
+    // need the zero minutes in between (`PT1H0M5S`, not `PT1H5S`)
+    if (seconds >= 60 || (hasHours && seconds > 0)) {
         string += Math.floor(seconds / 60) + 'M';
         seconds %= 60;
     }
