@@ -11,6 +11,7 @@ import ical, {
     ICalAlarmType,
     ICalAttendee,
     ICalAttendeeRole,
+    ICalAttendeeScheduleAgent,
     ICalAttendeeStatus,
     ICalAttendeeType,
     ICalCalendar,
@@ -52,6 +53,9 @@ describe('ical-generator Index', function () {
         });
         it('should export ICalAttendeeRole', function () {
             assert.ok(ICalAttendeeRole);
+        });
+        it('should export ICalAttendeeScheduleAgent', function () {
+            assert.ok(ICalAttendeeScheduleAgent);
         });
         it('should export ICalAttendeeStatus', function () {
             assert.ok(ICalAttendeeStatus);
