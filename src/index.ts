@@ -65,7 +65,7 @@ export {
     type ICalAttendeeData,
     type ICalAttendeeJSONData,
     ICalAttendeeRole,
-    type ICalAttendeeScheduleAgent,
+    ICalAttendeeScheduleAgent,
     ICalAttendeeStatus,
     ICalAttendeeType,
 } from './attendee.ts';
